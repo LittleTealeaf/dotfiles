@@ -173,6 +173,33 @@ end, { desc = "Git Push" })
 -- Github
 vim.keymap.set('n', '<leader>gop', picker('gh_pr', { layout = 'ivy' }), { desc = "Github PRs" })
 vim.keymap.set('n', '<leader>goi', picker('gh_issue', { layout = 'ivy' }), { desc = "Github Issues" })
+vim.keymap.set('n', '<leader>goP', function()
+	snacks.picker.git_branches({
+		title = "PR Base Branch",
+		layout = "dropdown",
+		all = true,
+		confirm = function(current_picker, item)
+			current_picker:close()
+			if not item or not item.branch then
+				return
+			end
+			local base = item.branch:gsub("^remotes/[^/]+/", "")
+			snacks.terminal.open({ "gh", "pr", "create", "--base", base }, {
+				cwd = item.cwd,
+				interactive = true,
+				auto_close = true,
+				win = {
+					position = "float",
+					border = "rounded",
+					width = 0.8,
+					height = 0.8,
+					title = " Create PR -> " .. base .. " ",
+					title_pos = "center",
+				},
+			})
+		end,
+	})
+end, { desc = "Create Github PR" })
 
 -- Terminal
 vim.keymap.set({ "n", "t" }, "<C-\\>", function() snacks.terminal.toggle() end, { desc = "Toggle Terminal" })
