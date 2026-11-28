@@ -36,8 +36,8 @@ snacks.setup({
 	input = {
 		enabled = true,
 		win = {
-			relative = "cursor",
-			row = 1,
+			relative = "editor",
+			row = -3,
 			border = true,
 			width = 45,
 		}
@@ -128,16 +128,51 @@ vim.keymap.set('n', '<leader>fh', picker('help', { layout = 'default' }), { desc
 if vim.fn.executable('lazygit') == 1 then
 	vim.keymap.set("n", "<leader>gl", function() snacks.lazygit() end, { desc = "Lazy Git" })
 end
-vim.keymap.set("n", "<leader>gs", picker('git_status', { layout = 'default' }), { desc = "Git Status" })
+vim.keymap.set("n", "<leader>gs", picker('git_status', { layout = 'default', }), { desc = "Git Status" })
 vim.keymap.set('n', '<leader>gb', picker('git_branches', { layout = 'dropdown' }), { desc = "Git Branch" })
 
-vim.keymap.set('n', '<leader>ghg', picker('git_log', { layout = 'ivy' }), { desc = "Git Log" })
-vim.keymap.set('n', '<leader>ghf', picker('git_log_file', { layout = 'ivy' }), { desc = "Git Log File" })
-vim.keymap.set('n', '<leader>ghl', picker('git_log_line', { layout = 'ivy' }), { desc = "Git Log Line" })
+vim.keymap.set('n', '<leader>gh', picker('git_log', { layout = 'ivy' }), { desc = "Git Log" })
+vim.keymap.set('n', '<leader>gy', picker('git_log_file', { layout = 'ivy' }), { desc = "Git Log File" })
+vim.keymap.set('n', '<leader>gt', picker('git_log_line', { layout = 'ivy' }), { desc = "Git Log Line" })
+
+local function git_cmd(args, title, on_success)
+	vim.notify("Running git " .. args[1] .. "...", vim.log.levels.INFO, { title = title })
+	vim.system(vim.list_extend({ "git" }, args), { text = true }, vim.schedule_wrap(function(obj)
+		local out = vim.trim(obj.stdout ~= "" and obj.stdout or obj.stderr)
+		if obj.code == 0 then
+			vim.notify(out ~= "" and out or "Done", vim.log.levels.INFO, { title = title })
+			if on_success then
+				on_success()
+			end
+		else
+			local err = vim.trim(obj.stderr ~= "" and obj.stderr or obj.stdout)
+			vim.notify(err ~= "" and err or "Failed", vim.log.levels.ERROR, { title = title })
+		end
+	end))
+end
+
+vim.keymap.set('n', '<leader>gc', function()
+	vim.ui.input({ prompt = "Commit Message", scope = "project" }, function(msg)
+		if not msg or vim.trim(msg) == "" then
+			return
+		end
+		git_cmd({ "commit", "-m", msg }, "Git Commit")
+	end)
+end, { desc = "Git Commit" })
+
+vim.keymap.set('n', '<leader>gp', function()
+	git_cmd({ "pull" }, "Git Pull", function()
+		vim.cmd('checktime')
+	end)
+end, { desc = "Git Pull" })
+
+vim.keymap.set('n', '<leader>gP', function()
+	git_cmd({ "push" }, "Git Push")
+end, { desc = "Git Push" })
 
 -- Github
-vim.keymap.set('n', '<leader>gp', picker('gh_pr', { layout = 'ivy' }), { desc = "Github PRs" })
-vim.keymap.set('n', '<leader>gi', picker('gh_issue', { layout = 'ivy' }), { desc = "Github Issues" })
+vim.keymap.set('n', '<leader>gop', picker('gh_pr', { layout = 'ivy' }), { desc = "Github PRs" })
+vim.keymap.set('n', '<leader>goi', picker('gh_issue', { layout = 'ivy' }), { desc = "Github Issues" })
 
 -- Terminal
 vim.keymap.set({ "n", "t" }, "<C-\\>", function() snacks.terminal.toggle() end, { desc = "Toggle Terminal" })

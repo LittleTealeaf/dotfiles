@@ -38,9 +38,9 @@ vim.api.nvim_create_autocmd("VimEnter", {
 		require('plugins.rustaceanvim')
 		require('plugins.flash')
 		require('plugins.marks')
+		require('plugins.gitsigns')
 
 		vim.pack.add({
-			Github('lewis6991/gitsigns.nvim'),
 			Github('windwp/nvim-autopairs'),
 			Github('windwp/nvim-ts-autotag'),
 			Github('jghauser/mkdir.nvim'),
@@ -48,7 +48,6 @@ vim.api.nvim_create_autocmd("VimEnter", {
 			Github('folke/which-key.nvim'),
 		})
 
-		require('gitsigns').setup()
 		require('nvim-autopairs').setup()
 		require('which-key').setup()
 	end
